@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="940" viewBox="0 0 1280 940" role="img" aria-labelledby="title desc" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#172d43">
+  <title id="title">Medical SDLC Build Together 전체 구조</title>
+  <desc id="desc">각 줄을 왼쪽부터 읽습니다. 개인 공개 복사본에서 데이터 선택과 요약표를 각각 반영합니다. 조립 승인 후 독립 검수와 자동 검사를 거쳐 구축안을 반영합니다. 추천 논문 한 편을 요청하면 사전 조사 후 계획을 검토합니다. 사람이 계획을 반영해야 분석하고, 결과를 검토해 반영해야 집계를 게시합니다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#405c76"/>
+    </marker>
+    <g id="row">
+      <rect x="12" y="2" width="1256" height="212" fill="#f5faff" stroke="#0879ca" stroke-width="2"/>
+      <g fill="#fff" stroke="#bed1e3" stroke-width="1.5">
+        <rect x="34" y="60" width="270" height="132"/>
+        <rect x="348" y="60" width="270" height="132"/>
+        <rect x="662" y="60" width="270" height="132"/>
+        <rect x="976" y="60" width="270" height="132"/>
+      </g>
+      <g stroke="#405c76" stroke-width="3" marker-end="url(#arrow)">
+        <path d="M305 126H344"/><path d="M619 126H658"/><path d="M933 126H972"/>
+      </g>
+    </g>
+    <g id="person" fill="#244463" stroke="none">
+      <circle cy="-9" r="8"/><path d="M-17 16a17 14 0 0 1 34 0Z"/>
+    </g>
+    <g id="file">
+      <rect x="-13" y="-16" width="26" height="32" rx="2"/><path d="M-7-7H7M-7 0H7M-7 7H2"/>
+    </g>
+    <g id="check" stroke="#08794e">
+      <circle r="16"/><path d="M-8 0L-2 6L9-6"/>
+    </g>
+    <g id="search">
+      <circle cx="-4" cy="-4" r="12"/><path d="M5 5L16 16"/>
+    </g>
+    <g id="monitor">
+      <rect x="-18" y="-14" width="36" height="24" rx="2"/><path d="M0 10V16M-9 16H9M-17-6H17"/>
+    </g>
+    <g id="chat">
+      <path d="M-17-14H17V8H-4L-13 16V8H-17Z"/><path d="M-9-3H-8M0-3H1M9-3H10"/>
+    </g>
+    <g id="chart">
+      <path d="M-17-16V15H18M-8 7V0M2 7V-12M12 7V-6"/>
+    </g>
+  </defs>
+  <rect width="1280" height="940" fill="#fff"/>
+  <use xlink:href="#row" y="10"/>
+  <use xlink:href="#row" y="244"/>
+  <use xlink:href="#row" y="478"/>
+  <use xlink:href="#row" y="712"/>
+  <g font-size="25" font-weight="bold" fill="#0067b8">
+    <text x="34" y="50">01　데이터 준비 · GATE 0</text>
+    <text x="34" y="284">02　연구 절차 구축 · Build Together</text>
+    <text x="34" y="518">03　논문 추천과 선택 · GATE 1</text>
+    <text x="34" y="752">04　계획 승인과 결과 공개 · GATE 2 → 3</text>
+  </g>
+  <g text-anchor="end" fill="#365675">
+    <text x="1244" y="49">제공 데모만 사용 · 데이터 선택과 요약표는 각각 반영</text>
+    <text x="1244" y="283">연구자가 조립을 승인한 뒤에만 구축안 작성</text>
+    <text x="1244" y="517">실행 권한이 있으면 구축 직후 수집 · Pages 설정: GitHub Actions</text>
+    <text x="1244" y="751">코드 검사와 별도 AI 검토는 사람의 승인을 대신하지 않음</text>
+  </g>
+  <g fill="none" stroke="#0078d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 102)">
+      <use xlink:href="#monitor" x="169"/><use xlink:href="#person" x="483"/>
+      <use xlink:href="#file" x="797"/><use xlink:href="#person" x="1111"/>
+    </g>
+    <g transform="translate(0 336)">
+      <use xlink:href="#chat" x="169"/><use xlink:href="#person" x="483"/>
+      <use xlink:href="#file" x="797"/><use xlink:href="#check" x="1111"/>
+    </g>
+    <g transform="translate(0 570)">
+      <use xlink:href="#search" x="169"/><use xlink:href="#file" x="483"/>
+      <use xlink:href="#monitor" x="797"/><use xlink:href="#person" x="1111"/>
+    </g>
+    <g transform="translate(0 804)">
+      <use xlink:href="#search" x="169"/><use xlink:href="#person" x="483"/>
+      <use xlink:href="#chart" x="797"/><use xlink:href="#person" x="1111"/>
+    </g>
+  </g>
+  <g text-anchor="middle">
+    <g font-weight="bold" font-size="22">
+      <text x="169" y="150">내 Public 복사본</text>
+      <text x="483" y="150">데모 선택 · 첫 반영</text>
+      <text x="797" y="150">요약표 자동 생성</text>
+      <text x="1111" y="150">요약표 · 두 번째 반영</text>
+      <text x="169" y="384">Builder와 세 질문</text>
+      <text x="483" y="384">종합 계획 승인</text>
+      <text x="797" y="384">구축안 한 건 작성</text>
+      <text x="1111" y="384">구축안 · 세 번째 반영</text>
+      <text x="169" y="618">공개 논문 검색</text>
+      <text x="483" y="618">후보 PR</text>
+      <text x="797" y="618">추천함과 Research Atlas</text>
+      <text x="1111" y="618">논문 선택 · GATE 1</text>
+      <text x="169" y="852">사전 조사</text>
+      <text x="483" y="852">계획 승인 · GATE 2</text>
+      <text x="797" y="852">본 분석과 결과 PR</text>
+      <text x="1111" y="852">결과 검토 · GATE 3</text>
+    </g>
+    <text x="169" y="182">Actions 권한과 Setup check</text>
+    <text x="483" y="182">데이터 선택 PR 확인</text>
+    <text x="797" y="182">Runtime profile</text>
+    <text x="1111" y="182">단위와 분포 확인</text>
+    <text x="169" y="416">분야, 비교 조건, 실행 방식</text>
+    <text x="483" y="416">출처와 수집 주기 확인</text>
+    <text x="797" y="416">표준본 대조와 테스트</text>
+    <text x="1111" y="416">독립 검수 PASS와 CI 통과</text>
+    <text x="169" y="650">AI 사전 검토 시도</text>
+    <text x="483" y="650">CI 통과 후 자동 반영 시도</text>
+    <text x="797" y="650">첫 후보 반영 후 게시</text>
+    <text x="1111" y="650">한 편을 골라 Issue 제출</text>
+    <text x="169" y="884">통과 후 논문 해설 검증</text>
+    <text x="483" y="884">사람이 계획 PR 반영</text>
+    <text x="797" y="884">승인 범위 내 분석과 검토</text>
+    <text x="1111" y="884">연구자 승인·반영 후 게시</text>
+  </g>
+</svg>

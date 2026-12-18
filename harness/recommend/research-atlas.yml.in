@@ -1,0 +1,155 @@
+name: Research atlas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['research/config.json', 'research/recommended/**', 'research/analysis/**', 'data/data-source.json']
+  workflow_run:
+    workflows: [Research collect, Candidate CI resume, Research plan, Research run, Research report rebuild, 선택 논문 AI 사전 조사, 공개 논문 딥리서치, 본 분석 독립 AI 검토, CI]
+    types: [in_progress, completed]
+  issues:
+    types: [opened, reopened, closed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  snapshot:
+    # 같은 main 커밋에서 먼저 읽은 진행 상태가 나중에 업로드되지 않도록 순서대로 생성합니다.
+    concurrency:
+      group: research-atlas-snapshot
+      queue: max
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issues' ||
+       contains(github.event.issue.labels.*.name, 'paper-analysis') ||
+       startsWith(github.event.issue.title, '[논문 분석 요청]')) &&
+      (github.event_name != 'issue_comment' || github.event.comment.user.type == 'User') &&
+      (github.event.workflow_run.name != 'CI' ||
+       (github.event.workflow_run.conclusion != 'action_required' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (startsWith(github.event.workflow_run.head_branch, 'research/plan-') ||
+         startsWith(github.event.workflow_run.head_branch, 'research/result-')))) &&
+      (github.event_name != 'workflow_run' || github.event.action == 'completed' ||
+       contains(fromJSON('["Research run","선택 논문 AI 사전 조사","공개 논문 딥리서치","본 분석 독립 AI 검토"]'), github.event.workflow_run.name)) &&
+      (github.event.repository.private || github.event.repository.has_pages)
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+      pull-requests: read
+      pages: read
+    outputs:
+      restricted: ${{ steps.atlas.outputs.restricted }}
+      public: ${{ steps.atlas.outputs.public }}
+      studies: ${{ steps.atlas.outputs.studies }}
+      revision: ${{ steps.checkout.outputs.commit }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m pip install -q -r requirements.txt
+      - name: 저장소 공개 범위에 맞는 연구 화면 생성
+        id: atlas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE: ${{ github.event.repository.private }}
+          RESUME: ${{ github.event.workflow_run.name == 'Candidate CI resume' }}
+          SOURCE_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          if [ "$RESUME" = true ]; then
+            merged="$(python -c 'import os; from harness.recommend.atlas import resumed_merge; print(resumed_merge(os.environ["GITHUB_REPOSITORY"], os.environ["SOURCE_ID"], os.environ["ATTEMPT"]))')"
+            if [ "$merged" != True ]; then exit 0; fi
+          fi
+          if [ "$PRIVATE" = true ]; then
+            python -m harness.recommend.atlas "$RUNNER_TEMP/atlas"
+          else
+            python -m harness.recommend.public_site "$RUNNER_TEMP/atlas"
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.atlas.outputs.restricted == 'true' || steps.atlas.outputs.public == 'true'
+        with:
+          path: ${{ runner.temp }}/atlas
+          retention-days: 1
+
+  deploy:
+    needs: snapshot
+    # 게시할 화면이 준비된 작업만 대기열에 넣고 기존 대기를 유지합니다.
+    concurrency:
+      group: research-atlas
+      cancel-in-progress: false
+      queue: max
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (needs.snapshot.outputs.restricted == 'true' || needs.snapshot.outputs.public == 'true')
+    outputs:
+      page_url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.snapshot.outputs.revision }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m pip install -q -r requirements.txt
+      - name: 배포 직전 접근 제한과 최신 main 확인
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESTRICTED: ${{ needs.snapshot.outputs.restricted }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          python -m harness.recommend.public_site verify
+      - uses: actions/deploy-pages@v4
+        id: publish
+
+  notify:
+    needs: [snapshot, deploy]
+    if: >-
+      !cancelled() && (needs.snapshot.outputs.public == 'true' || needs.snapshot.outputs.restricted == 'true')
+    concurrency:
+      group: recommendation-inbox
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.snapshot.outputs.revision }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m pip install -q -r requirements.txt
+      - name: 게시 성공 시 GitHub에 링크 안내, 실패 시 추천함에서 직접 요청
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          STUDIES: ${{ needs.snapshot.outputs.studies }}
+          RESTRICTED: ${{ needs.snapshot.outputs.restricted }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$DEPLOY_RESULT" = success ]; then
+            python -m harness.recommend.public_site notify
+          else
+            python -m harness.recommend.run_followup policy
+            python -c 'from harness.recommend.inbox import sync; sync(failed=True)'
+          fi
